@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPU MASTER | เจาะลึกการ์ดจอ (Graphics Processing Unit) ขุมพลังภาพและ AI</title>
+    
+    <!-- Google Fonts: Prompt สำหรับภาษาไทยที่ทันสมัยและอ่านง่าย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- กำหนดค่า Tailwind Custom Colors & Fonts -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        hw: {
+                            bg: '#090D16',       // พื้นหลังหลักสีเข้ม Cyber-Hardware
+                            card: '#111827',     // พื้นหลังการ์ด
+                            surface: '#1E293B',  // พื้นหลังส่วนย่อย
+                            indigo: '#6366F1',   // สี Indigo หลัก
+                            cyan: '#06B6D4',     // สี Cyan รอง
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS สำหรับเอฟเฟกต์แสง RGB และพื้นหลังฮาร์ดแวร์ -->
+    <style>
+        body {
+            background-color: #090D16;
+            color: #F8FAFC;
+            font-family: 'Prompt', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .bg-circuit-pattern {
+            background-size: 36px 36px;
+            background-image: 
+                radial-gradient(rgba(99, 102, 241, 0.16) 1px, transparent 1px),
+                radial-gradient(rgba(6, 182, 212, 0.12) 1px, transparent 1px);
+            background-position: 0 0, 18px 18px;
+        }
+
+        .glow-rgb {
+            box-shadow: 0 0 35px -5px rgba(99, 102, 241, 0.35), 0 0 25px -10px rgba(6, 182, 212, 0.3);
+        }
+
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-6px);
+            border-color: rgba(6, 182, 212, 0.5);
+            box-shadow: 0 14px 32px -10px rgba(99, 102, 241, 0.3);
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .fan-spin {
+            animation: spinSlow 6s linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-hw-bg text-slate-100 antialiased selection:bg-hw-indigo selection:text-white">
+
+    <!-- =====================================================================
+         1. STICKY NAVIGATION BAR
+    ====================================================================== -->
+    <header class="sticky top-0 z-50 bg-[#090D16]/90 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="#overview" class="flex items-center space-x-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-hw-indigo to-hw-cyan flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+                        <i data-lucide="cpu" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-bold tracking-tight text-white">GPU<span class="text-hw-cyan">CORE</span></span>
+                        <span class="block text-[10px] text-slate-400 tracking-widest uppercase">Hardware Showcase</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center space-x-7">
+                    <a href="#overview" class="text-sm font-medium text-slate-300 hover:text-hw-cyan transition-colors">ภาพรวม</a>
+                    <a href="#functions" class="text-sm font-medium text-slate-300 hover:text-hw-cyan transition-colors">หน้าที่หลัก</a>
+                    <a href="#specs" class="text-sm font-medium text-slate-300 hover:text-hw-cyan transition-colors">สเปกสำคัญ</a>
+                    <a href="#simulator" class="text-sm font-medium text-slate-300 hover:text-hw-cyan transition-colors">เปรียบเทียบ GPU</a>
+                    <a href="#simulator" class="text-sm font-medium text-slate-300 hover:text-hw-cyan transition-colors">ทดสอบความเร็วจำลอง</a>
+                </nav>
+
+                <!-- Desktop Action Button -->
+                <div class="hidden md:flex items-center">
+                    <a href="#tips" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-hw-indigo to-hw-cyan hover:opacity-90 text-white font-semibold text-sm transition-all shadow-lg shadow-indigo-500/20 flex items-center gap-2">
+                        <i data-lucide="wrench" class="w-4 h-4"></i>
+                        <span>วิธีเลือกซื้อ & ดูแล</span>
+                    </a>
+                </div>
+
+                <!-- Mobile Hamburger Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" type="button" aria-label="เปิดเมนู" class="p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 focus:outline-none">
+                        <i data-lucide="menu" id="menu-icon-open" class="w-6 h-6"></i>
+                        <i data-lucide="x" id="menu-icon-close" class="w-6 h-6 hidden"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-900/95 border-b border-slate-800 px-4 pt-2 pb-6 space-y-2">
+            <a href="#overview" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-slate-800 hover:text-hw-cyan">ภาพรวม</a>
+            <a href="#functions" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-slate-800 hover:text-hw-cyan">หน้าที่หลัก</a>
+            <a href="#specs" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-slate-800 hover:text-hw-cyan">สเปกสำคัญ</a>
+            <a href="#simulator" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-slate-800 hover:text-hw-cyan">เปรียบเทียบ GPU & ทดสอบความเร็วจำลอง</a>
+            <div class="pt-2">
+                <a href="#tips" class="mobile-link block w-full text-center px-5 py-3 rounded-xl bg-gradient-to-r from-hw-indigo to-hw-cyan text-white font-semibold">
+                    วิธีเลือกซื้อและดูแลรักษา
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         2. HERO SECTION
+    ====================================================================== -->
+    <section id="overview" class="relative pt-16 pb-20 lg:pt-24 lg:pb-28 bg-circuit-pattern overflow-hidden">
+        <!-- Ambient RGB Glows -->
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-hw-indigo/15 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-hw-cyan/15 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Left Content -->
+                <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+                    <!-- Hardware Tag -->
+                    <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-slate-900/90 border border-indigo-500/30 text-xs sm:text-sm text-hw-cyan font-medium">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-hw-indigo"></i>
+                        <span>อุปกรณ์ฮาร์ดแวร์หลักแห่งยุคกราฟิกและปัญญาประดิษฐ์</span>
+                    </div>
+
+                    <!-- Main Headline -->
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold leading-tight text-white">
+                        การ์ดจอ
+                        <span class="block mt-2 bg-gradient-to-r from-hw-indigo via-sky-400 to-hw-cyan bg-clip-text text-transparent">
+                            Graphics Processing Unit (GPU)
+                        </span>
+                    </h1>
+
+                    <!-- Subtitle -->
+                    <p class="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-light">
+                        ขุมพลังหัวใจหลักในการประมวลผลภาพกราฟิก 3 มิติ การเล่นเกมความละเอียดสูง งานตัดต่อวิดีโอระดับมืออาชีพ ไปจนถึงการคำนวณอัลกอริทึม <strong class="text-white font-medium">AI & Machine Learning</strong> ด้วยสถาปัตยกรรมการประมวลผลแบบคู่ขนาน (Parallel Processing) นับหมื่นคอร์
+                    </p>
+
+                    <!-- CTA Buttons -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#simulator" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-hw-indigo to-hw-cyan hover:opacity-95 text-white font-semibold text-base shadow-lg shadow-indigo-500/25 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="gauge" class="w-5 h-5"></i>
+                            <span>ทดสอบความเร็วจำลองตามงาน</span>
+                        </a>
+                        <a href="#specs" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-white font-medium text-base transition-all flex items-center justify-center gap-2">
+                            <span>เจาะลึกสเปกสำคัญ</span>
+                            <i data-lucide="arrow-down" class="w-5 h-5 text-hw-cyan"></i>
+                        </a>
+                    </div>
+
+                    <!-- Quick Highlights -->
+                    <div class="grid grid-cols-3 gap-4 pt-8 border-t border-slate-800/80">
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-bold text-white">16,384<span class="text-hw-cyan">+</span></div>
+                            <div class="text-xs sm:text-sm text-slate-400 mt-1">คอร์ประมวลผลคู่ขนาน</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-bold text-white">GDDR6X<span class="text-hw-indigo">/7</span></div>
+                            <div class="text-xs sm:text-sm text-slate-400 mt-1">หน่วยความจำแบนด์วิดท์สูง</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-bold text-white">PCIe <span class="text-hw-cyan">4.0/5.0</span></div>
+                            <div class="text-xs sm:text-sm text-slate-400 mt-1">อินเทอร์เฟซรับส่งข้อมูล</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Visual Graphic: Stylized Glowing GPU Hardware Card -->
+                <div class="lg:col-span-5">
+                    <div class="relative rounded-3xl bg-gradient-to-b from-slate-900 to-[#0B0F1A] border border-indigo-500/40 p-6 sm:p-8 shadow-2xl glow-rgb">
+                        <!-- RGB Top Strip -->
+                        <div class="h-1.5 w-full rounded-full bg-gradient-to-r from-hw-indigo via-purple-500 to-hw-cyan mb-6"></div>
+
+                        <!-- Hardware Shroud Visual -->
+                        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5 relative overflow-hidden">
+                            <div class="flex justify-between items-center text-[11px] font-mono text-slate-400 mb-4">
+                                <span>RTX / RADEON ARCHITECTURE</span>
+                                <span class="text-hw-cyan flex items-center gap-1">
+                                    <span class="w-2 h-2 rounded-full bg-hw-cyan animate-ping"></span> ACTIVE
+                                </span>
+                            </div>
+
+                            <!-- Dual/Triple Cooling Fans Graphic -->
+                            <div class="grid grid-cols-3 gap-3 my-4">
+                                <div class="aspect-square rounded-full bg-slate-900 border-2 border-indigo-500/40 flex items-center justify-center relative">
+                                    <i data-lucide="fan" class="w-12 h-12 text-hw-indigo fan-spin"></i>
+                                </div>
+                                <div class="aspect-square rounded-full bg-slate-900 border-2 border-cyan-500/40 flex items-center justify-center relative">
+                                    <i data-lucide="fan" class="w-12 h-12 text-hw-cyan fan-spin"></i>
+                                </div>
+                                <div class="aspect-square rounded-full bg-slate-900 border-2 border-indigo-500/40 flex items-center justify-center relative">
+                                    <i data-lucide="fan" class="w-12 h-12 text-hw-indigo fan-spin"></i>
+                                </div>
+                            </div>
+
+                            <!-- Bottom PCIe Gold Finger Connector Simulation -->
+                            <div class="mt-5 pt-3 border-t border-slate-800 flex items-center justify-between">
+                                <div class="flex space-x-1">
+                                    <span class="w-8 h-2 rounded-sm bg-amber-400/80"></span>
+                                    <span class="w-20 h-2 rounded-sm bg-amber-400/80"></span>
+                                    <span class="w-4 h-2 rounded-sm bg-amber-400/80"></span>
+                                </div>
+                                <span class="text-[10px] font-mono text-slate-500">PCIe x16 INTERFACE</span>
+                            </div>
+                        </div>
+
+                        <!-- Live Telemetry Bars -->
+                        <div class="mt-6 space-y-3">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-400">สถาปัตยกรรม Parallel Computing</span>
+                                <span class="text-hw-cyan font-semibold">ประสิทธิภาพสูงสุด</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                                <div class="h-full w-[92%] rounded-full bg-gradient-to-r from-hw-indigo to-hw-cyan"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 pt-2">
+                                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                                    <span class="block text-[11px] text-slate-400">อุณหภูมิทำงานปกติ</span>
+                                    <span class="text-sm font-bold text-white">55°C - 72°C</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                                    <span class="block text-[11px] text-slate-400">พอร์ตเชื่อมต่อจอภาพ</span>
+                                    <span class="text-sm font-bold text-hw-cyan">HDMI 2.1 / DP 2.1</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         3. CORE FUNCTIONS SECTION (หน้าที่หลักของการ์ดจอ)
+    ====================================================================== -->
+    <section id="functions" class="py-20 bg-slate-950/60 border-t border-slate-800/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span class="text-hw-cyan text-sm font-semibold tracking-wider uppercase">Core Functions</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2">4 หน้าที่หลักของการ์ดจอ (GPU)</h2>
+                <p class="text-slate-400 mt-4 text-sm sm:text-base">
+                    การ์ดจอไม่ได้มีไว้สำหรับเล่นเกมเพียงอย่างเดียว แต่เป็นตัวช่วยแบ่งเบาภาระจาก CPU ในงานที่ต้องคำนวณข้อมูลจำนวนมหาศาลพร้อมกัน
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Function 1: 3D Rendering & Gaming -->
+                <div class="card-hover rounded-3xl bg-hw-card border border-slate-800 p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-hw-indigo mb-6">
+                            <i data-lucide="gamepad-2" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">1. ประมวลผลเกมและกราฟิก 3 มิติ</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            แปลงข้อมูลทางคณิตศาสตร์ให้กลายเป็นรูปทรงเรขาคณิต พื้นผิว (Texture) แสงและเงา แบบเรียลไทม์ เพื่อสร้างภาพเคลื่อนไหวที่ลื่นไหลในอัตราเฟรมเรต (FPS) สูง
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 text-xs text-hw-cyan font-medium">
+                        • รองรับภาพความละเอียด Full HD ถึง 4K/8K
+                    </div>
+                </div>
+
+                <!-- Function 2: Video Editing & Graphic Design -->
+                <div class="card-hover rounded-3xl bg-hw-card border border-slate-800 p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-hw-cyan mb-6">
+                            <i data-lucide="film" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">2. ตัดต่อวิดีโอและออกแบบกราฟิก</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            เร่งความเร็วในการถอดรหัสและเข้ารหัสไฟล์วิดีโอ (Hardware Encoding/Decoding) ช่วยให้การพรีวิวไทม์ไลน์ 4K ใส่เอฟเฟกต์ และเรนเดอร์ไฟล์เสร็จเร็วขึ้นหลายเท่าตัว
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 text-xs text-hw-indigo font-medium">
+                        • ลดเวลา Render ใน Premiere, DaVinci, Blender
+                    </div>
+                </div>
+
+                <!-- Function 3: AI & Machine Learning -->
+                <div class="card-hover rounded-3xl bg-hw-card border border-slate-800 p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-hw-indigo mb-6">
+                            <i data-lucide="brain-circuit" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">3. ประมวลผล AI & Machine Learning</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            คำนวณเมทริกซ์และโครงข่ายประสาทเทียม (Neural Networks) ได้พร้อมกันนับพันชุด เหมาะสำหรับการเทรนโมเดล AI สร้างภาพ Generative AI และประมวลผลภาษา (LLM)
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 text-xs text-hw-cyan font-medium">
+                        • หัวใจหลักของงาน Data Science และ AI
+                    </div>
+                </div>
+
+                <!-- Function 4: Multi-Monitor Display Output -->
+                <div class="card-hover rounded-3xl bg-hw-card border border-slate-800 p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-hw-cyan mb-6">
+                            <i data-lucide="monitor-speaker" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">4. ส่งสัญญาณภาพออกหลายหน้าจอ</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            ทำหน้าที่แปลงสัญญาณดิจิทัลส่งไปยังหน้าจอแสดงผล รองรับการต่อหน้าจอพร้อมกัน 2–4 จอ รวมถึงรองรับเทคโนโลยีอัตรารีเฟรชสูง (144Hz–360Hz) และ HDR
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 text-xs text-hw-indigo font-medium">
+                        • เชื่อมต่อผ่าน DisplayPort และ HDMI ความเร็วสูง
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         4. KEY SPECIFICATIONS BREAKDOWN (องค์ประกอบและสเปกสำคัญที่ต้องรู้)
+    ====================================================================== -->
+    <section id="specs" class="py-20 bg-hw-bg border-t border-slate-800/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span class="text-hw-indigo text-sm font-semibold tracking-wider uppercase">Key Specifications</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2">4 สเปกสำคัญของการ์ดจอที่ต้องรู้ก่อนเลือกซื้อ</h2>
+                <p class="text-slate-400 mt-4 text-sm sm:text-base">
+                    คลิกเลือกดูรายละเอียดของแต่ละองค์ประกอบ เพื่อเข้าใจว่าตัวเลขบนกล่องการ์ดจอส่งผลต่อการใช้งานจริงอย่างไร
+                </p>
+            </div>
+
+            <!-- Interactive Spec Selector Tabs -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                <!-- Left Tabs -->
+                <div class="lg:col-span-5 flex flex-col justify-between space-y-3">
+                    <button type="button" class="spec-tab active text-left p-5 rounded-2xl bg-slate-900 border-2 border-hw-cyan transition-all" data-spec="vram">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="p-2.5 rounded-xl bg-cyan-500/15 text-hw-cyan">
+                                    <i data-lucide="memory-stick" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-white text-base">1. VRAM (หน่วยความจำการ์ดจอ)</h3>
+                                    <p class="text-xs text-slate-400">ความจุและชนิดหน่วยความจำ เช่น 8GB, 16GB GDDR6X</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-5 h-5 text-hw-cyan"></i>
+                        </div>
+                    </button>
+
+                    <button type="button" class="spec-tab text-left p-5 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 transition-all" data-spec="clock">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="p-2.5 rounded-xl bg-indigo-500/15 text-hw-indigo">
+                                    <i data-lucide="zap" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-white text-base">2. Core Clock & Boost Clock</h3>
+                                    <p class="text-xs text-slate-400">ความเร็วสัญญาณนาฬิกาของชิปประมวลผล (MHz / GHz)</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-500"></i>
+                        </div>
+                    </button>
+
+                    <button type="button" class="spec-tab text-left p-5 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 transition-all" data-spec="cores">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="p-2.5 rounded-xl bg-cyan-500/15 text-hw-cyan">
+                                    <i data-lucide="grid" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-white text-base">3. CUDA Cores / Stream Processors</h3>
+                                    <p class="text-xs text-slate-400">จำนวนหน่วยประมวลผลย่อยภายในชิป GPU</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-500"></i>
+                        </div>
+                    </button>
+
+                    <button type="button" class="spec-tab text-left p-5 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 transition-all" data-spec="rt">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="p-2.5 rounded-xl bg-indigo-500/15 text-hw-indigo">
+                                    <i data-lucide="sun" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-white text-base">4. Ray Tracing & AI Cores</h3>
+                                    <p class="text-xs text-slate-400">คอร์เฉพาะทางสำหรับแสงเงาสมจริงและอัปสเกลภาพ AI</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-500"></i>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Right Detail Display Card -->
+                <div class="lg:col-span-7">
+                    <div id="spec-detail-panel" class="h-full rounded-3xl bg-gradient-to-br from-slate-900 to-hw-card border border-slate-800 p-7 sm:p-9 flex flex-col justify-between shadow-xl">
+                        <div>
+                            <div class="flex items-center justify-between mb-6">
+                                <span id="spec-badge" class="px-3.5 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-hw-cyan border border-cyan-500/30">
+                                    Video Random Access Memory
+                                </span>
+                                <span id="spec-metric-tag" class="text-xs font-mono text-slate-400">หน่วยวัด: GB / Bit-bus</span>
+                            </div>
+
+                            <h3 id="spec-title" class="text-2xl sm:text-3xl font-bold text-white mb-4">
+                                VRAM (หน่วยความจำการ์ดจอ)
+                            </h3>
+
+                            <p id="spec-desc" class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+                                ทำหน้าที่เป็นพื้นที่พักข้อมูลภาพ ความละเอียดของพื้นผิว (Textures) เฟรมภาพ และโมเดล 3 มิติ ที่ชิป GPU ต้องเรียกใช้งานอย่างรวดเร็ว หากความจุ VRAM ไม่เพียงพอ จะทำให้เกิดอาการภาพกระตุก (Stuttering) หรือเรนเดอร์งานขนาดใหญ่ไม่สำเร็จ
+                            </p>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">
+                                    <span class="block text-xs text-hw-cyan font-semibold mb-1">ผลกระทบต่อการใช้งาน</span>
+                                    <p id="spec-impact" class="text-xs sm:text-sm text-slate-300">
+                                        ยิ่งเล่นเกมความละเอียดสูง (2K / 4K) หรือรันโมเดล AI ขนาดใหญ่ ยิ่งต้องการ VRAM สูง (แนะนำ 12GB - 24GB ขึ้นไป)
+                                    </p>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">
+                                    <span class="block text-xs text-hw-indigo font-semibold mb-1">ข้อควรสังเกตเพิ่มเติม</span>
+                                    <p id="spec-note" class="text-xs sm:text-sm text-slate-300">
+                                        นอกจากความจุ (GB) แล้ว ชนิดหน่วยความจำ (เช่น GDDR6X) และ Memory Bus (เช่น 192-bit, 256-bit) ยังส่งผลต่อความเร็วในการส่งข้อมูลด้วย
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 pt-5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+                            <span>คำแนะนำมาตรฐานปี 2026</span>
+                            <span id="spec-recommend" class="text-white font-semibold">ขั้นต่ำ 8GB สำหรับทั่วไป / 16GB+ สำหรับมืออาชีพ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         5. INTERACTIVE GPU COMPARISON & WORKLOAD SIMULATOR
+    ====================================================================== -->
+    <section id="simulator" class="py-20 bg-slate-950/60 border-t border-slate-800/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="text-hw-cyan text-sm font-semibold tracking-wider uppercase">Interactive GPU Simulator</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2">จำลองการทำงานและเปรียบเทียบระดับการ์ดจอ</h2>
+                <p class="text-slate-400 mt-3 text-sm sm:text-base">
+                    เลือกรูปแบบการใช้งานหลักของคุณด้านล่าง เพื่อดูสเปกการ์ดจอที่แนะนำ พร้อมเปรียบเทียบประสิทธิภาพจำลองระหว่างการ์ดจอ 3 ระดับ
+                </p>
+            </div>
+
+            <!-- Workload Selector Buttons -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-10">
+                <button type="button" class="workload-btn active p-4 rounded-2xl bg-gradient-to-r from-hw-indigo to-hw-cyan text-white font-semibold text-sm sm:text-base shadow-lg transition-all flex flex-col items-center justify-center gap-2 text-center" data-workload="gaming4k">
+                    <i data-lucide="gamepad-2" class="w-6 h-6"></i>
+                    <span>เล่นเกม 4K Ultra</span>
+                </button>
+
+                <button type="button" class="workload-btn p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-hw-cyan text-slate-300 font-semibold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-2 text-center" data-workload="video">
+                    <i data-lucide="clapperboard" class="w-6 h-6 text-hw-cyan"></i>
+                    <span>ตัดต่อวิดีโอ 4K/8K</span>
+                </button>
+
+                <button type="button" class="workload-btn p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-hw-indigo text-slate-300 font-semibold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-2 text-center" data-workload="ai3d">
+                    <i data-lucide="cpu" class="w-6 h-6 text-hw-indigo"></i>
+                    <span>งาน AI / 3D Render</span>
+                </button>
+
+                <button type="button" class="workload-btn p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-hw-cyan text-slate-300 font-semibold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-2 text-center" data-workload="general">
+                    <i data-lucide="laptop" class="w-6 h-6 text-emerald-400"></i>
+                    <span>ใช้งานทั่วไป / ออฟฟิศ</span>
+                </button>
+            </div>
+
+            <!-- Simulator Output Dashboard -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                
+                <!-- Left: Recommended Spec Summary Card (5 Columns) -->
+                <div class="lg:col-span-5 rounded-3xl bg-hw-card border border-slate-800 p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-hw-indigo text-xs font-semibold mb-4">
+                            <i data-lucide="award" class="w-4 h-4"></i>
+                            <span>สเปกแนะนำสำหรับงานนี้</span>
+                        </div>
+
+                        <h3 id="sim-workload-title" class="text-2xl font-bold text-white mb-2">
+                            เล่นเกมความละเอียด 4K ปรับสุด (Ultra + Ray Tracing)
+                        </h3>
+                        <p id="sim-workload-desc" class="text-sm text-slate-400 leading-relaxed mb-6">
+                            ต้องการพลังประมวลผลกราฟิกและแบนด์วิดท์หน่วยความจำสูงมาก เพื่อรักษาเฟรมเรตให้ลื่นไหลเกิน 60-120 FPS บนความละเอียด 3840x2160 พิกเซล
+                        </p>
+
+                        <div class="space-y-3">
+                            <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex justify-between items-center">
+                                <span class="text-xs text-slate-400">ระดับการ์ดจอที่แนะนำ (Tier)</span>
+                                <span id="sim-rec-tier" class="text-sm font-bold text-hw-cyan">ระดับเรือธง (High-End / Enthusiast)</span>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex justify-between items-center">
+                                <span class="text-xs text-slate-400">ความจุ VRAM ที่เหมาะสม</span>
+                                <span id="sim-rec-vram" class="text-sm font-bold text-white">16 GB - 24 GB GDDR6X</span>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex justify-between items-center">
+                                <span class="text-xs text-slate-400">กำลังไฟ PSU ที่แนะนำ</span>
+                                <span id="sim-rec-psu" class="text-sm font-bold text-amber-400">850W - 1000W (80+ Gold)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 text-xs text-slate-400 flex items-center gap-2">
+                        <i data-lucide="info" class="w-4 h-4 text-hw-cyan shrink-0"></i>
+                        <span id="sim-tip">ควรเปิดใช้เทคโนโลยี DLSS / FSR เพื่อเพิ่มเฟรมเรตให้ลื่นไหลยิ่งขึ้น</span>
+                    </div>
+                </div>
+
+                <!-- Right: Simulated Performance & FPS Comparison Bars (7 Columns) -->
+                <div class="lg:col-span-7 rounded-3xl bg-gradient-to-b from-slate-900 to-hw-card border border-slate-800 p-7 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                            <div>
+                                <h3 class="text-lg font-bold text-white">เปรียบเทียบประสิทธิภาพจำลองตามระดับการ์ดจอ</h3>
+                                <p id="sim-metric-subtitle" class="text-xs text-slate-400 mt-0.5">ตัวชี้วัด: อัตราเฟรมเรตเฉลี่ย (FPS) และความลื่นไหล</p>
+                            </div>
+                            <span class="text-xs font-mono px-3 py-1 rounded-lg bg-slate-800 text-hw-cyan self-start">SIMULATED BENCHMARK</span>
+                        </div>
+
+                        <div class="space-y-6">
+                            <!-- Tier 1: Entry / Integrated -->
+                            <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80">
+                                <div class="flex justify-between items-center mb-2">
+                                    <div>
+                                        <span class="text-sm font-bold text-white">ระดับเริ่มต้น (Entry-Level / Onboard)</span>
+                                        <span class="block text-xs text-slate-400">VRAM 4GB - 6GB • เหมาะกับงานพื้นฐานและเกมเบาๆ</span>
+                                    </div>
+                                    <span id="tier1-value" class="text-base font-bold text-rose-400">24 FPS (ไม่แนะนำ)</span>
+                                </div>
+                                <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
+                                    <div id="tier1-bar" class="h-full rounded-full bg-rose-500 transition-all duration-500" style="width: 22%;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Tier 2: Mid-Range -->
+                            <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80">
+                                <div class="flex justify-between items-center mb-2">
+                                    <div>
+                                        <span class="text-sm font-bold text-white">ระดับกลาง (Mid-Range Performance)</span>
+                                        <span class="block text-xs text-slate-400">VRAM 8GB - 12GB • คุ้มค่าสำหรับเกม Full HD / 2K</span>
+                                    </div>
+                                    <span id="tier2-value" class="text-base font-bold text-amber-400">58 FPS (พอใช้ได้)</span>
+                                </div>
+                                <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
+                                    <div id="tier2-bar" class="h-full rounded-full bg-amber-400 transition-all duration-500" style="width: 55%;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Tier 3: High-End / Flagship -->
+                            <div class="p-4 rounded-2xl bg-slate-950/70 border border-indigo-500/40 shadow-lg shadow-indigo-500/10">
+                                <div class="flex justify-between items-center mb-2">
+                                    <div>
+                                        <span class="text-sm font-bold text-white flex items-center gap-2">
+                                            ระดับเรือธง (High-End / Workstation)
+                                            <span class="px-2 py-0.5 text-[10px] rounded bg-hw-cyan/20 text-hw-cyan">แนะนำ</span>
+                                        </span>
+                                        <span class="block text-xs text-slate-400">VRAM 16GB - 24GB+ • ประสิทธิภาพสูงสุดสำหรับงานหนัก</span>
+                                    </div>
+                                    <span id="tier3-value" class="text-base font-bold text-hw-cyan">118 FPS (ลื่นไหลสูงสุด)</span>
+                                </div>
+                                <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
+                                    <div id="tier3-bar" class="h-full rounded-full bg-gradient-to-r from-hw-indigo to-hw-cyan transition-all duration-500" style="width: 95%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 text-[11px] text-slate-500 text-right">
+                        * ค่าตัวเลขเป็นการจำลองเพื่อเปรียบเทียบความแตกต่างของประสิทธิภาพในแต่ละระดับฮาร์ดแวร์
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         6. MAINTENANCE & BUYING TIPS (การดูแลรักษาและวิธีเลือกซื้อ)
+    ====================================================================== -->
+    <section id="tips" class="py-20 bg-hw-bg border-t border-slate-800/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span class="text-hw-indigo text-sm font-semibold tracking-wider uppercase">Buying & Maintenance Guide</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2">วิธีเลือกซื้อและการดูแลรักษาการ์ดจอให้ใช้งานได้ยาวนาน</h2>
+                <p class="text-slate-400 mt-3 text-sm sm:text-base">
+                    เช็กลิสต์สำคัญก่อนตัดสินใจซื้อการ์ดจอตัวใหม่ และเคล็ดลับการบำรุงรักษาเพื่อป้องกันความเสียหายจากความร้อนและไฟกระชาก
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Tip 1: PSU Wattage -->
+                <div class="rounded-3xl bg-hw-card border border-slate-800 p-6 card-hover relative overflow-hidden">
+                    <span class="absolute -right-2 -top-4 text-7xl font-bold text-slate-800/40 select-none">01</span>
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center mb-5">
+                        <i data-lucide="plug-zap" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">เช็กกำลังไฟ PSU และสายเลี้ยงไฟ</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        ตรวจสอบวัตต์ของ Power Supply ให้เพียงพอ (เช่น 650W–1000W) ได้มาตรฐาน 80+ และมีหัวต่อไฟเลี้ยง (8-pin หรือ 12VHPWR) ครบถ้วนตรงรุ่น
+                    </p>
+                </div>
+
+                <!-- Tip 2: CPU Bottleneck -->
+                <div class="rounded-3xl bg-hw-card border border-slate-800 p-6 card-hover relative overflow-hidden">
+                    <span class="absolute -right-2 -top-4 text-7xl font-bold text-slate-800/40 select-none">02</span>
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 text-hw-indigo flex items-center justify-center mb-5">
+                        <i data-lucide="scale" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">ระวังอาการคอขวด (Bottleneck)</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        เลือกการ์ดจอให้สมดุลกับ CPU หากใช้การ์ดจอระดับเรือธงคู่กับ CPU รุ่นเก่าเกินไป จะทำให้การ์ดจอทำงานได้ไม่เต็มประสิทธิภาพ
+                    </p>
+                </div>
+
+                <!-- Tip 3: Case Size & Airflow -->
+                <div class="rounded-3xl bg-hw-card border border-slate-800 p-6 card-hover relative overflow-hidden">
+                    <span class="absolute -right-2 -top-4 text-7xl font-bold text-slate-800/40 select-none">03</span>
+                    <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 text-hw-cyan flex items-center justify-center mb-5">
+                        <i data-lucide="wind" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">วัดขนาดเคสและการระบายอากาศ</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        การ์ดจอแบบ 3 พัดลมมีความยาวมาก ควรวัดพื้นที่ภายในเคสก่อนซื้อ และจัดทางลมเข้า-ออกให้ถ่ายเทความร้อนได้ดี รวมถึงใส่ที่ค้ำการ์ดจอป้องกันการ์ดแอ่น
+                    </p>
+                </div>
+
+                <!-- Tip 4: Driver Update & Dust Cleaning -->
+                <div class="rounded-3xl bg-hw-card border border-slate-800 p-6 card-hover relative overflow-hidden">
+                    <span class="absolute -right-2 -top-4 text-7xl font-bold text-slate-800/40 select-none">04</span>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-5">
+                        <i data-lucide="sparkles" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">อัปเดตไดรเวอร์และเป่าฝุ่นสม่ำเสมอ</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        อัปเดตไดรเวอร์ (NVIDIA / AMD) เพื่อรองรับเกมและซอฟต์แวร์ใหม่ๆ และทำความสะอาดฝุ่นบริเวณใบพัดลมและฮีตซิงก์ทุก 3–6 เดือน
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         7. CLEAN FOOTER
+    ====================================================================== -->
+    <footer class="bg-[#060910] border-t border-slate-800/80 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
+                <!-- Brand -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-hw-indigo to-hw-cyan flex items-center justify-center">
+                        <i data-lucide="cpu" class="w-4 h-4 text-white"></i>
+                    </div>
+                    <span class="text-base font-bold text-white">GPU<span class="text-hw-cyan">CORE</span> — คู่มือเรียนรู้ฮาร์ดแวร์คอมพิวเตอร์</span>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="flex flex-wrap justify-center gap-6 text-xs text-slate-400">
+                    <a href="#overview" class="hover:text-hw-cyan transition-colors">ภาพรวม</a>
+                    <a href="#functions" class="hover:text-hw-cyan transition-colors">หน้าที่หลัก</a>
+                    <a href="#specs" class="hover:text-hw-cyan transition-colors">สเปกสำคัญ</a>
+                    <a href="#simulator" class="hover:text-hw-cyan transition-colors">ทดสอบความเร็วจำลอง</a>
+                    <a href="#tips" class="hover:text-hw-cyan transition-colors">วิธีเลือกซื้อ</a>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-6 border-t border-slate-800/60 text-center sm:text-left flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500">
+                <p>&copy; 2026 GPUCORE Hardware Showcase. สื่อการเรียนรู้ด้านอุปกรณ์คอมพิวเตอร์ (Graphics Processing Unit)</p>
+                <p class="mt-2 sm:mt-0">ออกแบบเพื่อการเรียนรู้และเปรียบเทียบสเปกฮาร์ดแวร์อย่างเข้าใจง่าย</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         JAVASCRIPT: INTERACTIVITY & SIMULATOR LOGIC
+    ====================================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. เริ่มต้นการทำงานของ Lucide Icons
+            lucide.createIcons();
+
+            // 2. จัดการเมนูบนมือถือ (Mobile Hamburger Menu)
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const menuIconOpen = document.getElementById('menu-icon-open');
+            const menuIconClose = document.getElementById('menu-icon-close');
+            const mobileLinks = document.querySelectorAll('.mobile-link');
+
+            function toggleMobileMenu() {
+                const isHidden = mobileMenu.classList.contains('hidden');
+                if (isHidden) {
+                    mobileMenu.classList.remove('hidden');
+                    menuIconOpen.classList.add('hidden');
+                    menuIconClose.classList.remove('hidden');
+                } else {
+                    mobileMenu.classList.add('hidden');
+                    menuIconOpen.classList.remove('hidden');
+                    menuIconClose.classList.add('hidden');
+                }
+            }
+
+            mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        toggleMobileMenu();
+                    }
+                });
+            });
+
+            // 3. Interactive Key Specifications Breakdown
+            const specData = {
+                vram: {
+                    badge: 'Video Random Access Memory',
+                    metricTag: 'หน่วยวัด: GB / Bit-bus',
+                    title: 'VRAM (หน่วยความจำการ์ดจอ)',
+                    desc: 'ทำหน้าที่เป็นพื้นที่พักข้อมูลภาพ ความละเอียดของพื้นผิว (Textures) เฟรมภาพ และโมเดล 3 มิติ ที่ชิป GPU ต้องเรียกใช้งานอย่างรวดเร็ว หากความจุ VRAM ไม่เพียงพอ จะทำให้เกิดอาการภาพกระตุก (Stuttering) หรือเรนเดอร์งานขนาดใหญ่ไม่สำเร็จ',
+                    impact: 'ยิ่งเล่นเกมความละเอียดสูง (2K / 4K) หรือรันโมเดล AI ขนาดใหญ่ ยิ่งต้องการ VRAM สูง (แนะนำ 12GB - 24GB ขึ้นไป)',
+                    note: 'นอกจากความจุ (GB) แล้ว ชนิดหน่วยความจำ (เช่น GDDR6X) และ Memory Bus (เช่น 192-bit, 256-bit) ยังส่งผลต่อความเร็วในการส่งข้อมูลด้วย',
+                    recommend: 'ขั้นต่ำ 8GB สำหรับทั่วไป / 16GB+ สำหรับมืออาชีพ'
+                },
+                clock: {
+                    badge: 'GPU Clock Speed',
+                    metricTag: 'หน่วยวัด: MHz / GHz',
+                    title: 'Core Clock & Boost Clock',
+                    desc: 'คือความเร็วรอบการทำงานของชิปประมวลผลกราฟิก โดย Core Clock เป็นความเร็วพื้นฐานขณะทำงานทั่วไป ส่วน Boost Clock คือความเร็วสูงสุดที่การ์ดจอสามารถเร่งขึ้นไปได้เมื่อต้องประมวลผลหนักและอุณหภูมิยังอยู่ในเกณฑ์ปลอดภัย',
+                    impact: 'ช่วยให้การคำนวณคำสั่งต่อวินาทีทำได้ไวขึ้น ส่งผลโดยตรงต่อความลื่นไหลของเฟรมเรตและการตอบสนองของภาพ',
+                    note: 'ประสิทธิภาพการระบายความร้อนของซิงก์และพัดลมมีผลอย่างมากต่อการรักษาความเร็ว Boost Clock ให้คงที่',
+                    recommend: 'รุ่นสมัยใหม่มักมี Boost Clock อยู่ที่ 2,400 - 2,800+ MHz'
+                },
+                cores: {
+                    badge: 'Parallel Execution Units',
+                    metricTag: 'หน่วยวัด: จำนวน Cores',
+                    title: 'CUDA Cores / Stream Processors',
+                    desc: 'คือหน่วยประมวลผลย่อยจำนวนนับพันถึงนับหมื่นคอร์ภายในชิป GPU (ฝั่ง NVIDIA เรียกว่า CUDA Cores ส่วนฝั่ง AMD เรียกว่า Stream Processors) ทำหน้าที่แบ่งงานขนาดใหญ่ให้กลายเป็นงานย่อยๆ แล้วคำนวณพร้อมกัน',
+                    impact: 'ยิ่งมีจำนวนคอร์มาก ยิ่งประมวลผลฉาก 3 มิติ เอฟเฟกต์วิดีโอ และชุดข้อมูลทางวิทยาศาสตร์ได้รวดเร็วขึ้นอย่างก้าวกระโดด',
+                    note: 'ควรเปรียบเทียบจำนวนคอร์ภายในสถาปัตยกรรมรุ่นเดียวกัน เพราะรุ่นใหม่กว่ามักมีประสิทธิภาพต่อคอร์สูงกว่า',
+                    recommend: '3,000 - 5,000 คอร์ (ระดับกลาง) / 10,000+ คอร์ (ระดับเรือธง)'
+                },
+                rt: {
+                    badge: 'Dedicated Hardware Accelerators',
+                    metricTag: 'เทคโนโลยี: RT & Tensor / AI Cores',
+                    title: 'Ray Tracing & AI Cores',
+                    desc: 'เป็นคอร์ประมวลผลเฉพาะทางยุคใหม่ โดย Ray Tracing Cores ทำหน้าที่คำนวณการตกกระทบและสะท้อนของแสงเงาให้สมจริงเหมือนภาพถ่าย ส่วน AI / Tensor Cores ใช้เร่งความเร็วอัลกอริทึม AI และการอัปสเกลภาพ (เช่น DLSS, FSR)',
+                    impact: 'ช่วยให้เปิดแสงเงาแบบสมจริงในเกมยุคใหม่ได้โดยไม่เสียเฟรมเรตมากนัก และช่วยเร่งความเร็วงาน Generative AI ได้มหาศาล',
+                    note: 'เทคโนโลยี AI Frame Generation สามารถสร้างเฟรมภาพแทรกกลาง ช่วยเพิ่มความลื่นไหลได้เกือบ 2 เท่า',
+                    recommend: 'จำเป็นมากสำหรับเกมเมอร์ยุคใหม่และสายงาน AI'
+                }
+            };
+
+            const specTabs = document.querySelectorAll('.spec-tab');
+            const specBadge = document.getElementById('spec-badge');
+            const specMetricTag = document.getElementById('spec-metric-tag');
+            const specTitle = document.getElementById('spec-title');
+            const specDesc = document.getElementById('spec-desc');
+            const specImpact = document.getElementById('spec-impact');
+            const specNote = document.getElementById('spec-note');
+            const specRecommend = document.getElementById('spec-recommend');
+
+            specTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // อัปเดตสไตล์ปุ่ม Tab
+                    specTabs.forEach(t => {
+                        t.classList.remove('active', 'bg-slate-900', 'border-2', 'border-hw-cyan');
+                        t.classList.add('bg-slate-900/60', 'border', 'border-slate-800');
+                    });
+                    tab.classList.remove('bg-slate-900/60', 'border', 'border-slate-800');
+                    tab.classList.add('active', 'bg-slate-900', 'border-2', 'border-hw-cyan');
+
+                    const key = tab.getAttribute('data-spec');
+                    const data = specData[key];
+                    if (data) {
+                        specBadge.textContent = data.badge;
+                        specMetricTag.textContent = data.metricTag;
+                        specTitle.textContent = data.title;
+                        specDesc.textContent = data.desc;
+                        specImpact.textContent = data.impact;
+                        specNote.textContent = data.note;
+                        specRecommend.textContent = data.recommend;
+                    }
+                });
+            });
+
+            // 4. Interactive GPU Comparison & Workload Simulator
+            const workloadData = {
+                gaming4k: {
+                    title: 'เล่นเกมความละเอียด 4K ปรับสุด (Ultra + Ray Tracing)',
+                    desc: 'ต้องการพลังประมวลผลกราฟิกและแบนด์วิดท์หน่วยความจำสูงมาก เพื่อรักษาเฟรมเรตให้ลื่นไหลเกิน 60-120 FPS บนความละเอียด 3840x2160 พิกเซล',
+                    tier: 'ระดับเรือธง (High-End / Enthusiast)',
+                    vram: '16 GB - 24 GB GDDR6X',
+                    psu: '850W - 1000W (80+ Gold)',
+                    tip: 'ควรเปิดใช้เทคโนโลยี DLSS / FSR ร่วมกับ Frame Generation เพื่อเพิ่มเฟรมเรตให้ลื่นไหลสูงสุด',
+                    metricSubtitle: 'ตัวชี้วัด: อัตราเฟรมเรตเฉลี่ย (FPS) บนความละเอียด 4K Ultra',
+                    t1Val: '24 FPS (กระตุก / ไม่แนะนำ)',
+                    t1Width: '22%',
+                    t2Val: '58 FPS (พอเล่นได้ / ต้องลดกราฟิก)',
+                    t2Width: '55%',
+                    t3Val: '118 FPS (ลื่นไหลสูงสุด)',
+                    t3Width: '95%'
+                },
+                video: {
+                    title: 'ตัดต่อวิดีโอความละเอียดสูง (4K / 8K Color Grading & FX)',
+                    desc: 'ต้องอาศัยชุดเข้ารหัสวิดีโอ (Dual Media Engines) และ VRAM ที่เพียงพอสำหรับการพรีวิวไฟล์ Raw หลายเลเยอร์โดยไม่กระตุก',
+                    tier: 'ระดับกลางค่อนสูง ถึง เรือธง (Creator / Pro)',
+                    vram: '12 GB - 16 GB ขึ้นไป',
+                    psu: '750W - 850W (80+ Gold)',
+                    tip: 'แนะนำให้ติดตั้ง Studio Driver เพื่อความเสถียรสูงสุดในการทำงานกับโปรแกรมตัดต่อและกราฟิก',
+                    metricSubtitle: 'ตัวชี้วัด: ความเร็วในการ Render วิดีโอ 4K ความยาว 10 นาที',
+                    t1Val: 'ใช้เวลา ~14 นาที (ช้า)',
+                    t1Width: '28%',
+                    t2Val: 'ใช้เวลา ~5.5 นาที (รวดเร็ว)',
+                    t2Width: '68%',
+                    t3Val: 'ใช้เวลา ~2.2 นาที (เร็วที่สุด)',
+                    t3Width: '94%'
+                },
+                ai3d: {
+                    title: 'งาน AI, Machine Learning และเรนเดอร์ 3 มิติซับซ้อน',
+                    desc: 'ความจุ VRAM คือปัจจัยชี้ขาดในการโหลดโมเดล AI (LLM / Stable Diffusion) หรือฉาก 3D ขนาดใหญ่เข้าสู่หน่วยความจำการ์ดจอโดยตรง',
+                    tier: 'ระดับเรือธง / Workstation GPU',
+                    vram: '16 GB - 24 GB+ (ยิ่งเยอะยิ่งดี)',
+                    psu: '850W - 1200W (80+ Gold/Platinum)',
+                    tip: 'สถาปัตยกรรมที่มี Tensor Cores และรองรับ CUDA จะให้ความเข้ากันได้กับซอฟต์แวร์ AI และ 3D มากที่สุด',
+                    metricSubtitle: 'ตัวชี้วัด: ดัชนีความเร็วประมวลผล AI Tokens / 3D Ray-Tracing',
+                    t1Val: '18% (VRAM ไม่พอสำหรับโมเดลใหญ่)',
+                    t1Width: '18%',
+                    t2Val: '52% (รันโมเดลขนาดกลางได้)',
+                    t2Width: '52%',
+                    t3Val: '98% (ประมวลผลได้เต็มศักยภาพ)',
+                    t3Width: '98%'
+                },
+                general: {
+                    title: 'ใช้งานทั่วไป งานเอกสาร ดูหนัง 4K และแต่งภาพเบื้องต้น',
+                    desc: 'เน้นการประหยัดพลังงาน รองรับการต่อหน้าจอหลายจอที่คมชัด และถอดรหัสวิดีโอสตรีมมิ่งความละเอียดสูงได้อย่างราบรื่น',
+                    tier: 'ระดับเริ่มต้น (Entry-Level / Integrated)',
+                    vram: '4 GB - 8 GB GDDR6',
+                    psu: '450W - 550W (80+ Bronze)',
+                    tip: 'ไม่จำเป็นต้องลงทุนกับการ์ดจอราคาสูง เพียงรุ่นเริ่มต้นก็สามารถทำงานทั่วไปได้อย่างเหลือเฟือและประหยัดไฟ',
+                    metricSubtitle: 'ตัวชี้วัด: ความคุ้มค่าและความลื่นไหลในการใช้งานทั่วไป',
+                    t1Val: '90% (คุ้มค่าและเพียงพอที่สุด)',
+                    t1Width: '90%',
+                    t2Val: '96% (ลื่นไหลมาก / เผื่อเล่นเกมได้)',
+                    t2Width: '96%',
+                    t3Val: '100% (เกินความจำเป็นสำหรับงานทั่วไป)',
+                    t3Width: '100%'
+                }
+            };
+
+            const workloadBtns = document.querySelectorAll('.workload-btn');
+            const simTitle = document.getElementById('sim-workload-title');
+            const simDesc = document.getElementById('sim-workload-desc');
+            const simTier = document.getElementById('sim-rec-tier');
+            const simVram = document.getElementById('sim-rec-vram');
+            const simPsu = document.getElementById('sim-rec-psu');
+            const simTip = document.getElementById('sim-tip');
+            const simMetricSubtitle = document.getElementById('sim-metric-subtitle');
+
+            const tier1Val = document.getElementById('tier1-value');
+            const tier1Bar = document.getElementById('tier1-bar');
+            const tier2Val = document.getElementById('tier2-value');
+            const tier2Bar = document.getElementById('tier2-bar');
+            const tier3Val = document.getElementById('tier3-value');
+            const tier3Bar = document.getElementById('tier3-bar');
+
+            workloadBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // รีเซ็ตสไตล์ปุ่มทั้งหมด
+                    workloadBtns.forEach(b => {
+                        b.classList.remove('active', 'bg-gradient-to-r', 'from-hw-indigo', 'to-hw-cyan', 'text-white', 'shadow-lg');
+                        b.classList.add('bg-slate-900', 'border', 'border-slate-800', 'text-slate-300');
+                    });
+
+                    // ไฮไลต์ปุ่มที่เลือก
+                    btn.classList.remove('bg-slate-900', 'border', 'border-slate-800', 'text-slate-300');
+                    btn.classList.add('active', 'bg-gradient-to-r', 'from-hw-indigo', 'to-hw-cyan', 'text-white', 'shadow-lg');
+
+                    const type = btn.getAttribute('data-workload');
+                    const data = workloadData[type];
+                    if (data) {
+                        simTitle.textContent = data.title;
+                        simDesc.textContent = data.desc;
+                        simTier.textContent = data.tier;
+                        simVram.textContent = data.vram;
+                        simPsu.textContent = data.psu;
+                        simTip.textContent = data.tip;
+                        simMetricSubtitle.textContent = data.metricSubtitle;
+
+                        tier1Val.textContent = data.t1Val;
+                        tier1Bar.style.width = data.t1Width;
+                        tier2Val.textContent = data.t2Val;
+                        tier2Bar.style.width = data.t2Width;
+                        tier3Val.textContent = data.t3Val;
+                        tier3Bar.style.width = data.t3Width;
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
